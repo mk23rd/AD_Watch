@@ -1,0 +1,22 @@
+from django.contrib import admin
+
+from .models import AuditChange, SnapshotDiff
+
+
+class AuditChangeInline(admin.TabularInline):
+    model = AuditChange
+    extra = 0
+
+
+@admin.register(SnapshotDiff)
+class SnapshotDiffAdmin(admin.ModelAdmin):
+    list_display = ("id", "snapshot_from", "snapshot_to", "status", "created_at")
+    list_filter = ("status",)
+    inlines = [AuditChangeInline]
+
+
+@admin.register(AuditChange)
+class AuditChangeAdmin(admin.ModelAdmin):
+    list_display = ("id", "object_type", "object_key", "change_type", "diff")
+    list_filter = ("object_type", "change_type")
+    search_fields = ("object_key",)
