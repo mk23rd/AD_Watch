@@ -1,3 +1,5 @@
+"""Admin configuration for security placeholder model."""
+
 from django.contrib import admin
 
 from .models import SecurityPlaceholder

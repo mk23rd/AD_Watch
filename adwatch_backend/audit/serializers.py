@@ -1,3 +1,5 @@
+"""DRF serializers for audit models."""
+
 from rest_framework import serializers
 
 from .models import AuditChange, SnapshotDiff

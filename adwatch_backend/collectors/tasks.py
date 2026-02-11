@@ -1,3 +1,5 @@
+"""Celery tasks for LDAP snapshot collection."""
+
 from celery import shared_task
 from django.db import transaction
 from django.utils import timezone
@@ -18,6 +20,7 @@ from users.models import ADUser
 
 @shared_task
 def collect_snapshot_task(snapshot_id: int) -> None:
+    # Transition snapshot state and begin collection.
     snapshot = Snapshot.objects.get(id=snapshot_id)
     snapshot.status = Snapshot.STATUS_RUNNING
     snapshot.save(update_fields=["status"])
@@ -25,12 +28,14 @@ def collect_snapshot_task(snapshot_id: int) -> None:
     ldap_client = LDAPClient()
 
     try:
+        # Pull LDAP data sets for each object type.
         users = ldap_client.fetch_users()
         computers = ldap_client.fetch_computers()
         groups = ldap_client.fetch_groups()
         gpos = ldap_client.fetch_gpos()
 
         with transaction.atomic():
+            # Persist snapshot data in a single transaction.
             _store_users(snapshot, users)
             _store_computers(snapshot, computers)
             _store_groups(snapshot, groups)
@@ -47,6 +52,7 @@ def collect_snapshot_task(snapshot_id: int) -> None:
 
 
 def _store_users(snapshot: Snapshot, users: list[dict]) -> None:
+    # Convert LDAP user entries into ADUser rows.
     objs = []
     for entry in users:
         if not entry.get("objectSid") or not entry.get("distinguishedName") or not entry.get("sAMAccountName"):
@@ -73,6 +79,7 @@ def _store_users(snapshot: Snapshot, users: list[dict]) -> None:
 
 
 def _store_computers(snapshot: Snapshot, computers: list[dict]) -> None:
+    # Convert LDAP computer entries into ADComputer rows.
     objs = []
     for entry in computers:
         if not entry.get("distinguishedName") or not entry.get("name"):
@@ -95,6 +102,7 @@ def _store_computers(snapshot: Snapshot, computers: list[dict]) -> None:
 
 
 def _store_groups(snapshot: Snapshot, groups: list[dict]) -> None:
+    # Store groups first, then their members.
     group_objs = []
     member_objs = []
     privileged_names = privileged_group_names()
@@ -118,6 +126,7 @@ def _store_groups(snapshot: Snapshot, groups: list[dict]) -> None:
 
     ADGroup.objects.bulk_create(group_objs, batch_size=500)
 
+    # Build a map of persisted groups for member relationships.
     group_map = {g.dn: g for g in ADGroup.objects.filter(snapshot=snapshot)}
 
     for entry in groups:
@@ -140,6 +149,7 @@ def _store_groups(snapshot: Snapshot, groups: list[dict]) -> None:
 
 
 def _store_gpos(snapshot: Snapshot, gpos: list[dict]) -> None:
+    # Convert LDAP GPO entries into GPO rows.
     objs = []
     for entry in gpos:
         if not entry.get("guid") or not entry.get("name"):

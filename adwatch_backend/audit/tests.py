@@ -1,3 +1,5 @@
+"""Basic audit model tests."""
+
 from django.test import TestCase
 
 from audit.models import SnapshotDiff

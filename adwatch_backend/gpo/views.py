@@ -1,3 +1,5 @@
+"""API views for GPO queries."""
+
 from rest_framework import viewsets
 
 from .models import GPO
@@ -8,6 +10,7 @@ class GPOViewSet(viewsets.ReadOnlyModelViewSet):
     serializer_class = GPOSerializer
 
     def get_queryset(self):
+        # Optional snapshot filter.
         queryset = GPO.objects.all()
         snapshot_id = self.request.query_params.get("snapshot")
         if snapshot_id:

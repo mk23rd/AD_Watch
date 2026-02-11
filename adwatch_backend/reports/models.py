@@ -1,9 +1,12 @@
+"""Models for report definitions and exports."""
+
 from django.db import models
 
 from collectors.models import Snapshot
 
 
 class ReportDefinition(models.Model):
+    """Saved report definition with optional filters."""
     TYPE_USER = "user"
     TYPE_COMPUTER = "computer"
     TYPE_GROUP = "group"
@@ -26,6 +29,7 @@ class ReportDefinition(models.Model):
 
 
 class ReportExport(models.Model):
+    """Export job for a report definition and snapshot."""
     STATUS_PENDING = "pending"
     STATUS_RUNNING = "running"
     STATUS_COMPLETED = "completed"

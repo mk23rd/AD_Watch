@@ -1,3 +1,5 @@
+"""DRF serializers for AD groups."""
+
 from rest_framework import serializers
 
 from .models import ADGroup, GroupMember

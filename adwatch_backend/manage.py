@@ -1,9 +1,11 @@
 #!/usr/bin/env python
+"""Django management entrypoint."""
 import os
 import sys
 
 
 def main() -> None:
+    # Ensure Django knows which settings module to load.
     os.environ.setdefault("DJANGO_SETTINGS_MODULE", "adwatch_backend.settings")
     try:
         from django.core.management import execute_from_command_line

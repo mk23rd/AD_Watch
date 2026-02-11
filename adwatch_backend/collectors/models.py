@@ -1,8 +1,11 @@
+"""Models for snapshot metadata."""
+
 from django.db import models
 from django.utils import timezone
 
 
 class Snapshot(models.Model):
+    """Stores metadata for a single collection run."""
     STATUS_PENDING = "pending"
     STATUS_RUNNING = "running"
     STATUS_COMPLETED = "completed"

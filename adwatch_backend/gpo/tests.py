@@ -1,3 +1,5 @@
+"""GPO app tests."""
+
 from django.test import TestCase
 
 from collectors.models import Snapshot

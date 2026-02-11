@@ -1,3 +1,5 @@
+"""DRF serializers for reports."""
+
 from rest_framework import serializers
 
 from .models import ReportDefinition, ReportExport

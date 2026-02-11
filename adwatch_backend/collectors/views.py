@@ -1,3 +1,5 @@
+"""API views for snapshot browsing and triggering."""
+
 from django.utils import timezone
 from rest_framework import status, viewsets
 from rest_framework.response import Response
@@ -15,6 +17,7 @@ class SnapshotViewSet(viewsets.ReadOnlyModelViewSet):
 
 class SnapshotRunView(APIView):
     def post(self, request, *args, **kwargs):
+        # Use provided domain name or default to the request host.
         domain_name = request.data.get("domain_name") or request.get_host()
         notes = request.data.get("notes", "")
 
@@ -25,6 +28,7 @@ class SnapshotRunView(APIView):
             status=Snapshot.STATUS_PENDING,
         )
 
+        # Kick off the collection in the background.
         collect_snapshot_task.delay(snapshot.id)
 
         return Response({"snapshot_id": snapshot.id}, status=status.HTTP_202_ACCEPTED)

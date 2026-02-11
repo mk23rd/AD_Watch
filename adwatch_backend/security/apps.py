@@ -1,3 +1,5 @@
+"""Django app config for security."""
+
 from django.apps import AppConfig
 
 

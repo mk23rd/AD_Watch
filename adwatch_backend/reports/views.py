@@ -1,3 +1,5 @@
+"""API views for report definitions and exports."""
+
 from rest_framework import status, viewsets
 from rest_framework.response import Response
 
@@ -19,5 +21,6 @@ class ReportExportViewSet(viewsets.ModelViewSet):
         serializer = ReportExportSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         report_export = serializer.save(status=ReportExport.STATUS_PENDING)
+        # Run export in the background and return job id.
         export_report_task.delay(report_export.id)
         return Response({"export_id": report_export.id}, status=status.HTTP_202_ACCEPTED)

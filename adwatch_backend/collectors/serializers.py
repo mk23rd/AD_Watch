@@ -1,3 +1,5 @@
+"""DRF serializers for snapshots."""
+
 from rest_framework import serializers
 
 from .models import Snapshot

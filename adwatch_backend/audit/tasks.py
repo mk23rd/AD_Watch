@@ -1,3 +1,5 @@
+"""Celery tasks for snapshot diffing."""
+
 from celery import shared_task
 from django.db import transaction
 
@@ -10,6 +12,7 @@ from users.models import ADUser
 
 @shared_task
 def diff_snapshots_task(snapshot_from_id: int, snapshot_to_id: int, diff_id: int | None = None) -> int:
+    # Create or load the diff record, then mark it running.
     if diff_id:
         diff = SnapshotDiff.objects.get(id=diff_id)
     else:
@@ -23,6 +26,7 @@ def diff_snapshots_task(snapshot_from_id: int, snapshot_to_id: int, diff_id: int
 
     try:
         with transaction.atomic():
+            # Rebuild changes so results are idempotent for the same diff.
             diff.changes.all().delete()
             _diff_queryset(
                 diff,
@@ -78,6 +82,7 @@ def diff_snapshots_task(snapshot_from_id: int, snapshot_to_id: int, diff_id: int
 
 
 def _diff_queryset(diff: SnapshotDiff, object_type: str, qs_from, qs_to, key_field: str, fields: list[str]) -> None:
+    # Load minimal field data into maps keyed by the stable identifier.
     from_map = {row[key_field]: row for row in qs_from.values(key_field, *fields)}
     to_map = {row[key_field]: row for row in qs_to.values(key_field, *fields)}
 
@@ -92,6 +97,7 @@ def _diff_queryset(diff: SnapshotDiff, object_type: str, qs_from, qs_to, key_fie
                 details_json={"before": before, "after": None},
             )
             continue
+        # Record only fields that actually changed.
         changed_fields = [field for field in fields if before.get(field) != after.get(field)]
         if changed_fields:
             AuditChange.objects.create(
@@ -106,6 +112,7 @@ def _diff_queryset(diff: SnapshotDiff, object_type: str, qs_from, qs_to, key_fie
                 },
             )
 
+    # Any keys only in the new snapshot are additions.
     for key, after in to_map.items():
         if key in from_map:
             continue

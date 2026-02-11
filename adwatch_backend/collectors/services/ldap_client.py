@@ -1,14 +1,16 @@
+"""LDAP client wrapper for paged queries."""
+
 from __future__ import annotations
 
 from typing import Iterable
 
 from django.conf import settings
 from ldap3 import ALL, Connection, Server, SUBTREE
-from ldap3.extend.standard.paged_search import paged_search
 
 
 class LDAPClient:
     def __init__(self) -> None:
+        # Server definition is reused for all connections.
         self.server = Server(
             settings.LDAP_SERVER_URI,
             use_ssl=settings.LDAP_USE_SSL,
@@ -17,6 +19,7 @@ class LDAPClient:
         )
 
     def _connect(self) -> Connection:
+        # Establish and bind a connection, optionally upgrading to TLS.
         conn = Connection(
             self.server,
             user=settings.LDAP_BIND_DN,
@@ -30,10 +33,10 @@ class LDAPClient:
         return conn
 
     def _paged_search(self, search_base: str, search_filter: str, attributes: Iterable[str]):
+        # Stream results using a paged search to avoid server limits.
         conn = self._connect()
         try:
-            for entry in paged_search(
-                conn,
+            for entry in conn.extend.standard.paged_search(
                 search_base=search_base,
                 search_filter=search_filter,
                 search_scope=SUBTREE,
@@ -77,6 +80,7 @@ class LDAPClient:
         search_filter = "(objectClass=computer)"
         results = list(self._paged_search(settings.LDAP_BASE_DN, search_filter, attributes))
         for entry in results:
+            # Normalize ipv4 to a single string when LDAP returns a list.
             ipv4 = entry.get("ipHostNumber")
             if isinstance(ipv4, list):
                 ipv4 = ipv4[0] if ipv4 else None

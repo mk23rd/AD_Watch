@@ -1,3 +1,5 @@
+"""Django app config for computers."""
+
 from django.apps import AppConfig
 
 

@@ -1,3 +1,5 @@
+"""Collectors tests for LDAP client and snapshot model."""
+
 from unittest.mock import patch
 
 from django.test import TestCase

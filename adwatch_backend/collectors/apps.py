@@ -1,3 +1,5 @@
+"""Django app config for collectors."""
+
 from django.apps import AppConfig
 
 

@@ -1,3 +1,5 @@
+"""Django app config for reports."""
+
 from django.apps import AppConfig
 
 

@@ -1,3 +1,5 @@
+"""Admin configuration for GPOs."""
+
 from django.contrib import admin
 
 from .models import GPO

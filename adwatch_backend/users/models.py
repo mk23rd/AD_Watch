@@ -1,9 +1,12 @@
+"""Models for Active Directory users."""
+
 from django.db import models
 
 from collectors.models import Snapshot
 
 
 class ADUser(models.Model):
+    """User objects captured in a snapshot."""
     snapshot = models.ForeignKey(Snapshot, on_delete=models.CASCADE)
     sid = models.CharField(max_length=255, db_index=True)
     dn = models.TextField()

@@ -1,9 +1,12 @@
+"""Admin configuration for audit models."""
+
 from django.contrib import admin
 
 from .models import AuditChange, SnapshotDiff
 
 
 class AuditChangeInline(admin.TabularInline):
+    """Inline changes on the diff admin page."""
     model = AuditChange
     extra = 0
 

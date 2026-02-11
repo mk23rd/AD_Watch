@@ -1,3 +1,5 @@
+"""DRF serializers for GPOs."""
+
 from rest_framework import serializers
 
 from .models import GPO

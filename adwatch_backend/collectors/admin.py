@@ -1,3 +1,5 @@
+"""Admin configuration for snapshot tracking."""
+
 from django.contrib import admin
 
 from .models import Snapshot

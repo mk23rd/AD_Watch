@@ -1,3 +1,5 @@
+"""DRF serializers for AD users."""
+
 from rest_framework import serializers
 
 from .models import ADUser

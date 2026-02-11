@@ -1,9 +1,12 @@
+"""Models for Group Policy Objects."""
+
 from django.db import models
 
 from collectors.models import Snapshot
 
 
 class GPO(models.Model):
+    """GPO data captured in a snapshot."""
     snapshot = models.ForeignKey(Snapshot, on_delete=models.CASCADE)
     guid = models.CharField(max_length=255, db_index=True)
     name = models.CharField(max_length=255)

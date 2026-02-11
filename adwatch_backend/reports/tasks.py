@@ -1,3 +1,5 @@
+"""Celery tasks for report exports."""
+
 import csv
 from datetime import timedelta
 from io import StringIO
@@ -15,6 +17,7 @@ from .models import ReportDefinition, ReportExport
 
 @shared_task
 def export_report_task(report_export_id: int) -> None:
+    # Move export to running, generate CSV, and persist file.
     report_export = ReportExport.objects.select_related("definition", "snapshot").get(id=report_export_id)
     report_export.status = ReportExport.STATUS_RUNNING
     report_export.save(update_fields=["status"])
@@ -39,6 +42,7 @@ def export_report_task(report_export_id: int) -> None:
 
 
 def _build_report(definition: ReportDefinition, snapshot_id: int):
+    # Route to the correct queryset and header set based on object type.
     filters = definition.query_json or {}
 
     if definition.object_type == ReportDefinition.TYPE_USER:
@@ -83,6 +87,7 @@ def _build_report(definition: ReportDefinition, snapshot_id: int):
 
 
 def _apply_user_filters(qs, filters: dict):
+    # Normalize filter values that may arrive as strings.
     enabled = filters.get("enabled")
     if enabled is not None:
         if isinstance(enabled, str):
@@ -101,6 +106,7 @@ def _apply_user_filters(qs, filters: dict):
 
 
 def _apply_computer_filters(qs, filters: dict):
+    # Apply any optional computer filters.
     os_name = filters.get("os_name")
     if os_name:
         qs = qs.filter(os_name__icontains=os_name)
@@ -112,6 +118,7 @@ def _apply_computer_filters(qs, filters: dict):
 
 
 def _apply_group_filters(qs, filters: dict):
+    # Filter privileged groups when requested.
     privileged = filters.get("privileged")
     if privileged is not None:
         if isinstance(privileged, str):

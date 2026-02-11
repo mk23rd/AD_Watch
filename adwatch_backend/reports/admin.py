@@ -1,3 +1,5 @@
+"""Admin configuration for report definitions and exports."""
+
 from django.contrib import admin
 
 from .models import ReportDefinition, ReportExport

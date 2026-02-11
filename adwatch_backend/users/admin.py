@@ -1,3 +1,5 @@
+"""Admin configuration for AD users."""
+
 from django.contrib import admin
 
 from .models import ADUser

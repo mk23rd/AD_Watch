@@ -1,9 +1,12 @@
+"""Admin configuration for AD groups."""
+
 from django.contrib import admin
 
 from .models import ADGroup, GroupMember
 
 
 class GroupMemberInline(admin.TabularInline):
+    """Inline display of group members."""
     model = GroupMember
     extra = 0
 

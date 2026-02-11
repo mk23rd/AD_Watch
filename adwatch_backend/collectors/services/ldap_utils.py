@@ -1,3 +1,5 @@
+"""Utility helpers for LDAP attribute normalization."""
+
 from __future__ import annotations
 
 import hashlib
@@ -8,6 +10,7 @@ UAC_DONT_EXPIRE_PASSWORD = 0x10000
 
 
 def filetime_to_datetime(value: int | str | None) -> datetime | None:
+    # Convert Windows FILETIME to UTC datetime.
     if not value:
         return None
 
@@ -24,6 +27,7 @@ def filetime_to_datetime(value: int | str | None) -> datetime | None:
 
 
 def parse_user_account_control(value: int | str | None) -> dict:
+    # Decode common UAC bits to booleans.
     try:
         uac = int(value) if value is not None else 0
     except (TypeError, ValueError):
@@ -35,11 +39,13 @@ def parse_user_account_control(value: int | str | None) -> dict:
 
 
 def compute_members_hash(member_dns: list[str]) -> str:
+    # Stable hash of membership list to detect changes.
     joined = "|".join(sorted(member_dns))
     return hashlib.sha256(joined.encode("utf-8")).hexdigest()
 
 
 def privileged_group_names() -> set[str]:
+    # Common privileged AD groups for quick checks.
     return {
         "Domain Admins",
         "Enterprise Admins",

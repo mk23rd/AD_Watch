@@ -1,9 +1,12 @@
+"""Models for Active Directory computers."""
+
 from django.db import models
 
 from collectors.models import Snapshot
 
 
 class ADComputer(models.Model):
+    """Computer objects captured in a snapshot."""
     snapshot = models.ForeignKey(Snapshot, on_delete=models.CASCADE)
     dn = models.TextField()
     name = models.CharField(max_length=255, db_index=True)

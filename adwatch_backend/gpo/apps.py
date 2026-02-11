@@ -1,3 +1,5 @@
+"""Django app config for GPOs."""
+
 from django.apps import AppConfig
 
 

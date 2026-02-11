@@ -1,0 +1,5 @@
+{
+  "name": "ADWatch - Active Directory Reporting Frontend",
+  "description": "A modern, production-ready Active Directory reporting and analytics dashboard featuring snapshot management, object inventory, and audit capabilities.",
+  "requestFramePermissions": []
+}

@@ -1,0 +1,23 @@
+# add the necessary gitignores
+# Ignore the .env file which contains sensitive information
+.env
+# Ignore the __pycache__ directories which contain compiled Python files
+__pycache__/
+# Ignore the db.sqlite3 file which is the default SQLite database for Django
+db.sqlite3
+# Ignore the migrations directories which contain database migration files
+*/migrations/
+# Ignore the .vscode directory which contains Visual Studio Code settings
+.vscode/
+# Ignore the .idea directory which contains JetBrains IDE settings
+.idea/
+# Ignore the .DS_Store file which is a macOS system file
+.DS_Store
+# Ignore the .pytest_cache directory which contains pytest cache files
+.pytest_cache/
+# Ignore the .coverage file which contains code coverage data
+.coverage
+# Ignore the .mypy_cache directory which contains mypy cache files
+.mypy_cache/
+# Ignore the .tox directory which contains tox virtual environments
+.tox/

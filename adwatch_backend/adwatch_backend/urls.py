@@ -1,3 +1,5 @@
+"""URL routing for the ADWatch API and admin."""
+
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
@@ -13,6 +15,7 @@ from groups.views import ADGroupViewSet
 from reports.views import ReportDefinitionViewSet, ReportExportViewSet
 from users.views import ADUserViewSet
 
+# REST router for viewsets.
 router = DefaultRouter()
 router.register(r"snapshots", SnapshotViewSet, basename="snapshot")
 router.register(r"users", ADUserViewSet, basename="aduser")
@@ -32,4 +35,5 @@ urlpatterns = [
 ]
 
 if settings.DEBUG:
+    # Serve uploaded media locally in development.
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

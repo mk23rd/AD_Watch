@@ -1,9 +1,12 @@
+"""Models for snapshot diffs and per-object changes."""
+
 from django.db import models
 
 from collectors.models import Snapshot
 
 
 class SnapshotDiff(models.Model):
+    """Tracks the diff between two snapshots."""
     STATUS_PENDING = "pending"
     STATUS_RUNNING = "running"
     STATUS_COMPLETED = "completed"
@@ -29,6 +32,7 @@ class SnapshotDiff(models.Model):
 
 
 class AuditChange(models.Model):
+    """Represents an object-level change inside a diff."""
     CHANGE_ADDED = "added"
     CHANGE_REMOVED = "removed"
     CHANGE_MODIFIED = "modified"

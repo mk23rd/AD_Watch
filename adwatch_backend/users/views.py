@@ -1,3 +1,5 @@
+"""API views for user queries."""
+
 from datetime import timedelta
 
 from django.utils import timezone
@@ -11,6 +13,7 @@ class ADUserViewSet(viewsets.ReadOnlyModelViewSet):
     serializer_class = ADUserSerializer
 
     def get_queryset(self):
+        # Apply optional filters based on query params.
         queryset = ADUser.objects.all()
         snapshot_id = self.request.query_params.get("snapshot")
         if snapshot_id:
